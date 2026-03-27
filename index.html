@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, viewport-fit=cover"
+  />
+  <meta name="theme-color" content="#eef2f5" />
+  <meta
+    name="description"
+    content="Relationship Regulator — a fast interaction awareness and response tool."
+  />
+  <title>Relationship Regulator</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Personal Operating System</p>
+        <h1>Relationship Regulator</h1>
+        <p class="subtitle">
+          Real-time interaction awareness and response.
+        </p>
+      </div>
+      <button id="quickScrollBtn" class="ghost-btn" type="button" aria-label="Go to quick add">
+        + Quick Add
+      </button>
+    </header>
+
+    <main class="main-wrap">
+      <section class="panel hero-panel">
+        <div class="hero-copy">
+          <p class="hero-prompt">What is happening right now?</p>
+          <p class="hero-support">
+            Label the interaction, choose a response mode, and capture the signal.
+          </p>
+        </div>
+        <div class="hero-actions">
+          <button id="focusFormBtn" class="primary-btn" type="button">New Snapshot</button>
+          <button id="exportJsonBtn" class="ghost-btn" type="button">Export JSON</button>
+          <label class="ghost-btn file-label" for="importJsonInput">Import JSON</label>
+          <input id="importJsonInput" type="file" accept=".json,application/json" hidden />
+        </div>
+      </section>
+
+      <section class="panel stats-panel">
+        <div class="section-head">
+          <h2>Today</h2>
+          <p class="section-note">Fast pattern view</p>
+        </div>
+
+        <div class="stats-grid">
+          <article class="stat-card">
+            <span class="stat-label">Interactions</span>
+            <strong id="statTodayTotal" class="stat-value">0</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Improved / Stable / Worse</span>
+            <strong id="statOutcomeMix" class="stat-value">0% / 0% / 0%</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Most Common Friction</span>
+            <strong id="statTopFriction" class="stat-value">—</strong>
+          </article>
+
+          <article class="stat-card">
+            <span class="stat-label">Most Common Response</span>
+            <strong id="statTopResponse" class="stat-value">—</strong>
+          </article>
+        </div>
+
+        <div class="mini-panels">
+          <article class="mini-card">
+            <div class="mini-head">
+              <h3>Recent Signals</h3>
+            </div>
+            <ul id="recentSignalsList" class="signal-list"></ul>
+          </article>
+
+          <article class="mini-card">
+            <div class="mini-head">
+              <h3>Top Signals This Week</h3>
+            </div>
+            <ul id="weeklySignalsList" class="signal-list"></ul>
+          </article>
+
+          <article class="mini-card">
+            <div class="mini-head">
+              <h3>Pattern Highlight</h3>
+            </div>
+            <p id="patternHighlight" class="pattern-text">
+              No repeated pattern yet.
+            </p>
+          </article>
+
+          <article class="mini-card">
+            <div class="mini-head">
+              <h3>Most Effective Response</h3>
+            </div>
+            <p id="effectiveResponse" class="pattern-text">
+              Not enough data yet.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section id="quickAddSection" class="panel form-panel">
+        <div class="section-head">
+          <h2 id="formTitle">Quick Add Interaction</h2>
+          <p class="section-note">10–30 seconds. One snapshot only.</p>
+        </div>
+
+        <form id="entryForm" novalidate>
+          <input type="hidden" id="entryId" />
+
+          <div class="form-grid">
+            <label class="field">
+              <span>Date</span>
+              <input id="date" name="date" type="date" required />
+            </label>
+
+            <label class="field">
+              <span>Time</span>
+              <input id="time" name="time" type="time" step="60" required />
+            </label>
+
+            <label class="field">
+              <span>Channel</span>
+              <select id="channel" name="channel" required>
+                <option value="In Person">In Person</option>
+                <option value="Text">Text</option>
+                <option value="Call">Call</option>
+                <option value="Video">Video</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Your State</span>
+              <select id="state" name="state" required>
+                <option value="Regulated">Regulated</option>
+                <option value="Neutral">Neutral</option>
+                <option value="Activated">Activated</option>
+                <option value="Drained">Drained</option>
+              </select>
+            </label>
+
+            <div class="field field-full">
+              <span>State Tags</span>
+              <div id="stateTagsGroup" class="chip-group"></div>
+            </div>
+
+            <label class="field">
+              <span>Topic Type</span>
+              <select id="topicType" name="topicType" required>
+                <option value="Logistics">Logistics</option>
+                <option value="Emotional">Emotional</option>
+                <option value="Conflict">Conflict</option>
+                <option value="Identity">Identity</option>
+                <option value="Relationship">Relationship</option>
+                <option value="Financial">Financial</option>
+                <option value="Other">Other</option>
+              </select>
+            </label>
+
+            <div class="field field-full">
+              <span>Friction Type</span>
+              <div id="frictionTypeGroup" class="chip-group important-group"></div>
+            </div>
+
+            <label class="field">
+              <span>Your Response Mode</span>
+              <select id="responseMode" name="responseMode" required>
+                <option value="Engage">Engage</option>
+                <option value="Clarify">Clarify</option>
+                <option value="De-escalate">De-escalate</option>
+                <option value="Delay">Delay</option>
+                <option value="Exit">Exit</option>
+              </select>
+            </label>
+
+            <label class="field">
+              <span>Outcome</span>
+              <select id="outcome" name="outcome" required>
+                <option value="Improved">Improved</option>
+                <option value="Stable">Stable</option>
+                <option value="Unchanged">Unchanged</option>
+                <option value="Worse">Worse</option>
+              </select>
+            </label>
+
+            <label class="field field-full">
+              <span>Signal <em>(required)</em></span>
+              <input
+                id="signal"
+                name="signal"
+                type="text"
+                maxlength="140"
+                placeholder="What is the takeaway?"
+                required
+              />
+            </label>
+
+            <label class="field field-full">
+              <span>Notes <em>(optional)</em></span>
+              <textarea
+                id="notes"
+                name="notes"
+                rows="2"
+                maxlength="240"
+                placeholder="1–2 lines max"
+              ></textarea>
+            </label>
+          </div>
+
+          <div class="form-actions sticky-actions">
+            <button id="saveBtn" class="primary-btn" type="submit">Save Snapshot</button>
+            <button id="resetBtn" class="ghost-btn" type="button">Reset</button>
+            <button id="cancelEditBtn" class="ghost-btn hidden" type="button">Cancel Edit</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="panel filter-panel">
+        <div class="section-head">
+          <h2>Filter Interactions</h2>
+          <p class="section-note">Narrow patterns quickly</p>
+        </div>
+
+        <div class="filter-grid">
+          <label class="field">
+            <span>Date</span>
+            <input id="filterDate" type="date" />
+          </label>
+
+          <label class="field">
+            <span>Channel</span>
+            <select id="filterChannel">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Friction Type</span>
+            <select id="filterFriction">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Outcome</span>
+            <select id="filterOutcome">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span>Response Mode</span>
+            <select id="filterResponse">
+              <option value="">All</option>
+            </select>
+          </label>
+
+          <label class="field field-full">
+            <span>Search</span>
+            <input
+              id="searchInput"
+              type="search"
+              placeholder="Search signal, notes, topic, friction..."
+            />
+          </label>
+        </div>
+
+        <div class="filter-actions">
+          <button id="clearFiltersBtn" class="ghost-btn" type="button">Clear Filters</button>
+        </div>
+      </section>
+
+      <section class="panel list-panel">
+        <div class="section-head">
+          <h2>Interactions</h2>
+          <p class="section-note">
+            <span id="resultsCount">0</span> snapshots
+          </p>
+        </div>
+
+        <div id="entriesList" class="entries-list"></div>
+
+        <div id="emptyState" class="empty-state">
+          <p>No interaction snapshots yet.</p>
+          <p>Use Quick Add to capture the next one in real time.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <template id="entryCardTemplate">
+    <article class="entry-card">
+      <div class="entry-top">
+        <div>
+          <p class="entry-time"></p>
+          <p class="entry-meta"></p>
+        </div>
+        <span class="outcome-badge"></span>
+      </div>
+
+      <div class="entry-grid">
+        <div class="entry-block">
+          <span class="block-label">State</span>
+          <p class="entry-state"></p>
+          <div class="tag-row state-tags-row"></div>
+        </div>
+
+        <div class="entry-block">
+          <span class="block-label">Friction</span>
+          <div class="tag-row friction-tags-row"></div>
+        </div>
+
+        <div class="entry-block">
+          <span class="block-label">Response</span>
+          <p class="entry-response"></p>
+        </div>
+
+        <div class="entry-block">
+          <span class="block-label">Signal</span>
+          <p class="entry-signal"></p>
+        </div>
+
+        <div class="entry-block notes-block">
+          <span class="block-label">Notes</span>
+          <p class="entry-notes"></p>
+        </div>
+      </div>
+
+      <div class="card-actions">
+        <button class="ghost-btn edit-btn" type="button">Edit</button>
+        <button class="ghost-btn delete-btn" type="button">Delete</button>
+      </div>
+    </article>
+  </template>
+
+  <script src="app.js"></script>
+</body>
+</html>
